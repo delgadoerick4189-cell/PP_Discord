@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partido Popular - Servidor de Discord</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pp: {
+                            light: '#9b51e0',
+                            DEFAULT: '#6b21a8',
+                            dark: '#4c1d95',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .page-section { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .page-section.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #6b21a8;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <nav class="bg-pp text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="navigate('home')">
+                    <svg class="w-10 h-10 fill-current" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10,60 Q30,30 50,45 Q70,20 90,40 Q80,60 50,75 Q30,60 10,60 Z" />
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="4"/>
+                    </svg>
+                    <span class="text-2xl font-bold tracking-wider">PP Discord</span>
+                </div>
+                <div class="hidden md:flex space-x-6 items-center">
+                    <button onclick="navigate('home')" class="hover:text-purple-200 transition font-medium">Inicio & Propuestas</button>
+                    <button onclick="navigate('register')" class="bg-white text-pp px-4 py-2 rounded-full font-bold hover:bg-gray-100 transition shadow">Afíliate</button>
+                    <button onclick="navigate('admin-login')" class="hover:text-purple-200 transition font-medium"><i class="fas fa-lock"></i> Admin</button>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-white focus:outline-none"><i class="fas fa-bars text-2xl"></i></button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-pp-dark pb-4">
+            <button onclick="navigate('home')" class="block w-full text-left px-4 py-2 text-white hover:bg-pp-light">Inicio & Propuestas</button>
+            <button onclick="navigate('register')" class="block w-full text-left px-4 py-2 text-white hover:bg-pp-light">Afíliate</button>
+            <button onclick="navigate('admin-login')" class="block w-full text-left px-4 py-2 text-white hover:bg-pp-light"><i class="fas fa-lock"></i> Admin</button>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        <section id="home" class="page-section active">
+            <div class="bg-gradient-to-br from-pp-light to-pp-dark text-white py-20 px-4 text-center">
+                <h1 class="text-4xl md:text-5xl font-extrabold mb-4">Por un Servidor Mejor</h1>
+                <p class="text-xl md:text-2xl max-w-2xl mx-auto mb-8 text-purple-100">Únete al Partido Popular de nuestro servidor. Representación, seguridad y crecimiento para todos los usuarios y alianzas.</p>
+                <button onclick="navigate('register')" class="bg-white text-pp-dark px-8 py-3 rounded-full text-lg font-bold hover:bg-gray-100 shadow-lg transition transform hover:-translate-y-1">Quiero Afiliarme</button>
+            </div>
+            <div class="max-w-6xl mx-auto px-4 py-16 text-center text-gray-500">
+                <p>[Aquí va el bloque HTML de las 9 propuestas de la respuesta anterior]</p>
+            </div>
+        </section>
+
+        <section id="register" class="page-section">
+            <div class="max-w-2xl mx-auto px-4 py-16">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-pp text-white py-6 px-8 text-center">
+                        <h2 class="text-2xl font-bold">Registro de Afiliación</h2>
+                    </div>
+                    <div class="p-8">
+                        <form id="affiliationForm" onsubmit="handleRegistration(event)" class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Usuario de Discord</label>
+                                <input type="text" id="discordUser" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-pp outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre dentro del Servidor</label>
+                                <input type="text" id="serverName" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-pp outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">¿Por qué quieres ser miembro?</label>
+                                <textarea id="reason" required rows="4" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-pp outline-none"></textarea>
+                            </div>
+                            <button type="submit" id="submitBtn" class="w-full bg-pp hover:bg-pp-dark text-white font-bold py-3 px-4 rounded-lg flex justify-center items-center gap-2">
+                                Enviar Solicitud
+                            </button>
+                            <p id="formError" class="hidden text-red-500 text-sm text-center font-medium mt-2">Hubo un error al enviar. Intenta de nuevo.</p>
+                        </form>
+
+                        <div id="successMessage" class="hidden text-center py-8">
+                            <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2">¡Registro Completado!</h3>
+                            <div class="bg-gray-100 p-4 rounded-lg inline-block border mt-4">
+                                <p class="text-sm text-gray-500 mb-1">Tu ID único de afiliado es:</p>
+                                <p id="uniqueIdDisplay" class="text-xl font-mono font-bold text-pp"></p>
+                            </div>
+                            <div class="mt-6">
+                                <button onclick="resetRegistrationForm()" class="text-pp hover:underline">Registrar otro usuario</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin-login" class="page-section">
+            <div class="max-w-md mx-auto px-4 py-20">
+                <div class="bg-white p-8 rounded-2xl shadow-xl border-t-4 border-gray-800">
+                    <div class="text-center mb-8">
+                        <i class="fas fa-user-shield text-4xl text-gray-800 mb-3"></i>
+                        <h2 class="text-2xl font-bold">Acceso Administrativo</h2>
+                    </div>
+                    <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                        <input type="password" id="adminPassword" placeholder="Contraseña de acceso" class="w-full px-4 py-3 border rounded-lg outline-none">
+                        <div id="loginError" class="hidden text-red-500 text-sm text-center">Contraseña incorrecta.</div>
+                        <button type="submit" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded-lg">Ingresar</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin-panel" class="page-section">
+            <div class="max-w-6xl mx-auto px-4 py-12">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-bold">Panel de Administración</h2>
+                    <button onclick="logoutAdmin()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg"><i class="fas fa-sign-out-alt mr-2"></i>Cerrar Sesión</button>
+                </div>
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-4 text-center hidden" id="tableLoading">
+                        <div class="loader"></div> <span class="ml-2">Cargando registros...</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100 border-b">
+                                    <th class="p-4 font-semibold">ID</th>
+                                    <th class="p-4 font-semibold">Discord</th>
+                                    <th class="p-4 font-semibold">Servidor</th>
+                                    <th class="p-4 font-semibold">Argumento</th>
+                                    <th class="p-4 font-semibold">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody id="membersTableBody" class="divide-y text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // CONFIGURACIÓN DE LA BASE DE DATOS
+        // Reemplaza esta URL con el endpoint que te dé SheetDB
+        const API_URL = 'https://sheetdb.io/api/v1/fff4qlpys7w71'; 
+
+        let isAdminLoggedIn = false;
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        function navigate(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById('mobile-menu').classList.add('hidden');
+
+            if (pageId === 'admin-login' && isAdminLoggedIn) {
+                document.getElementById('admin-panel').classList.add('active');
+                loadAdminData();
+                return;
+            }
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generateUniqueId() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = 'PP-';
+            for (let i = 0; i < 6; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
+            return result;
+        }
+
+        async function handleRegistration(event) {
+            event.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const errorMsg = document.getElementById('formError');
+            
+            const data = {
+                id: generateUniqueId(),
+                discordUser: document.getElementById('discordUser').value.trim(),
+                serverName: document.getElementById('serverName').value.trim(),
+                reason: document.getElementById('reason').value.trim(),
+                date: new Date().toLocaleDateString()
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loader" style="width: 16px; height: 16px;"></div> Enviando...';
+            errorMsg.classList.add('hidden');
+
+            try {
+                // Petición POST a SheetDB
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ data: [data] })
+                });
+
+                if (response.ok) {
+                    document.getElementById('affiliationForm').classList.add('hidden');
+                    document.getElementById('successMessage').classList.remove('hidden');
+                    document.getElementById('uniqueIdDisplay').textContent = data.id;
+                } else {
+                    throw new Error('Fallo en la API');
+                }
+            } catch (error) {
+                console.error(error);
+                errorMsg.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Enviar Solicitud';
+            }
+        }
+
+        function resetRegistrationForm() {
+            document.getElementById('affiliationForm').reset();
+            document.getElementById('affiliationForm').classList.remove('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            if (document.getElementById('adminPassword').value === 'PAN312') {
+                isAdminLoggedIn = true;
+                document.getElementById('loginError').classList.add('hidden');
+                document.getElementById('adminPassword').value = '';
+                navigate('admin-panel');
+                loadAdminData();
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            navigate('home');
+        }
+
+        async function loadAdminData() {
+            const tbody = document.getElementById('membersTableBody');
+            const loading = document.getElementById('tableLoading');
+            
+            tbody.innerHTML = '';
+            loading.classList.remove('hidden');
+
+            try {
+                // Petición GET a SheetDB
+                const response = await fetch(API_URL);
+                const members = await response.json();
+
+                if (members.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">No hay miembros registrados.</td></tr>';
+                } else {
+                    members.forEach(member => {
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-gray-50';
+                        tr.innerHTML = `
+                            <td class="p-4 font-mono font-bold text-pp-dark">${escapeHtml(member.id || '')}</td>
+                            <td class="p-4">${escapeHtml(member.discordUser || '')}</td>
+                            <td class="p-4">${escapeHtml(member.serverName || '')}</td>
+                            <td class="p-4 max-w-xs truncate text-gray-600" title="${escapeHtml(member.reason || '')}">${escapeHtml(member.reason || '')}</td>
+                            <td class="p-4 text-gray-500">${escapeHtml(member.date || '')}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (error) {
+                console.error("Error cargando datos:", error);
+                tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-red-500">Error al conectar con la base de datos.</td></tr>';
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        function escapeHtml(unsafe) {
+            return String(unsafe).replace(/[&<"'>]/g, function (m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+            });
+        }
+    </script>
+</body>
+</html>
